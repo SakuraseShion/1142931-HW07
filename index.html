@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1142931-HW07 黑白棋 (Othello)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-zen">
+
+<!-- 粉筆粗糙筆觸 SVG 濾鏡 (黑板主題專用) -->
+<svg width="0" height="0" style="position: absolute;">
+    <defs>
+        <filter id="chalkFilter" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>
+
+<!-- ==========================================
+     遊戲開始主畫面 (Start Screen)
+     ========================================== -->
+<div class="start-screen" id="startScreen">
+    <div class="start-card">
+        <div class="course-tag">1142931-HW07 • WEB OTHELLO</div>
+        <h1 class="start-title">黑白棋對弈</h1>
+        <p class="start-desc">選擇你喜歡的棋具主題與電腦思考深度，準備好即可開局</p>
+
+        <!-- 三大主題棋子預覽選擇器 -->
+        <div class="theme-selector">
+            <button class="theme-option active" data-theme="theme-zen">
+                <div class="preview-pair">
+                    <span class="mini-disc zen-b"></span>
+                    <span class="mini-disc zen-w"></span>
+                </div>
+                <span class="opt-name">和風木紋</span>
+                <span class="opt-sub">那智黑石 / 蛤碁石</span>
+            </button>
+
+            <button class="theme-option" data-theme="theme-astral">
+                <div class="preview-pair">
+                    <span class="mini-disc astral-b">☾</span>
+                    <span class="mini-disc astral-w">☀</span>
+                </div>
+                <span class="opt-name">星象浮雕</span>
+                <span class="opt-sub">暗月徽章 / 烈日徽章</span>
+            </button>
+
+            <button class="theme-option" data-theme="theme-chalk">
+                <div class="preview-pair">
+                    <span class="mini-disc chalk-b"></span>
+                    <span class="mini-disc chalk-w"></span>
+                </div>
+                <span class="opt-name">教室黑板</span>
+                <span class="opt-sub">白粉筆盤 / 黃粉筆輪</span>
+            </button>
+        </div>
+
+        <!-- 難度選擇 -->
+        <div class="difficulty-selector">
+            <span class="diff-label">電腦 AI 難度：</span>
+            <button class="diff-btn" data-depth="2">普通（休閒）</button>
+            <button class="diff-btn active" data-depth="4">困難（深度預判）</button>
+        </div>
+
+        <button class="start-play-btn" id="btnStartGame">開始對局</button>
+    </div>
+</div>
+
+<!-- ==========================================
+     主遊戲舞台 (Main Game Stage)
+     ========================================== -->
+<div class="container">
+    <div class="header">
+        <div class="title-group">
+            <h1>1142931-HW07 黑白棋</h1>
+            <span id="subTitle">玩家先手 (黑方) vs 智慧電腦 (白方)</span>
+        </div>
+        <div class="controls-top">
+            <button class="icon-btn" id="btnHome" title="返回開始畫面">主畫面</button>
+            <button class="icon-btn" id="btnTheme" title="切換棋具與棋盤主題">主題：和風</button>
+            <button class="icon-btn" id="btnAiLevel" title="切換電腦思考深度">AI：困難</button>
+            <button class="icon-btn" id="btnHint" title="顯示或隱藏可落子提示">提示：開</button>
+            <button class="icon-btn" id="btnBgm" title="開啟或關閉背景音樂">音樂：開</button>
+            <button class="icon-btn" id="btnSound" title="開啟或關閉落子音效">音效：開</button>
+        </div>
+    </div>
+
+    <!-- 雙人棋數與回合指示 (徽章會隨主題自動變換棋子造型) -->
+    <div class="scoreboard">
+        <div class="score-box active-turn" id="boxBlack">
+            <div class="disc-badge black-badge"></div>
+            <div class="score-info">
+                <span class="score-label" id="labelBlack">玩家 (黑石)</span>
+                <span class="score-val" id="scoreBlack">2</span>
+            </div>
+        </div>
+
+        <div class="turn-indicator" id="turnBadge">輪到黑方</div>
+
+        <div class="score-box" id="boxWhite">
+            <div class="disc-badge white-badge"></div>
+            <div class="score-info">
+                <span class="score-label" id="labelWhite">電腦 (白石)</span>
+                <span class="score-val" id="scoreWhite">2</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 狀態提示訊息 -->
+    <div class="status-bar" id="statusBar">輪到你了，請選擇亮點位置落子</div>
+
+    <!-- 8x8 棋盤 -->
+    <div class="board-frame">
+        <div class="board" id="board"></div>
+    </div>
+
+    <!-- 底部功能按鈕：重新開始 & 結束遊戲 -->
+    <div class="action-buttons">
+        <button class="action-btn btn-restart" id="btnRestart">重新開始</button>
+        <button class="action-btn btn-end" id="btnEndGame">結束遊戲</button>
+    </div>
+
+    <div class="footer-note">游標移至合法棋格可預覽翻轉數量 • 切換主題可體驗不同棋子材質</div>
+</div>
+
+<!-- 外部背景音樂 (支援 mp3 或 wav) -->
+<audio id="bgmAudio" loop preload="auto">
+    <source src="bgm.mp3" type="audio/mpeg">
+    <source src="bgm.wav" type="audio/wav">
+</audio>
+
+<script src="script.js"></script>
+</body>
+</html>

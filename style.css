@@ -1,0 +1,759 @@
+/* ==========================================
+   主題一（預設）：和風榧木棋盤與那智黑石/蛤碁石
+   ========================================== */
+:root,
+body.theme-zen {
+    --page-bg: #231c15;
+    --card-bg: #3b2a1c;
+    --card-border: #6e4f34;
+    --card-shadow: #120c07;
+    --board-bg: #dba858;
+    --board-pattern: repeating-linear-gradient(90deg, rgba(160, 105, 35, 0.09) 0px, rgba(160, 105, 35, 0.09) 2px, transparent 2px, transparent 9px);
+    --board-grid: #5c3c18;
+    --cell-hover: rgba(255, 255, 255, 0.25);
+    --text-main: #fcf8f0;
+    --text-sub: #d6c3a9;
+    --accent-color: #f59e0b;
+    --hint-dot: rgba(92, 60, 24, 0.55);
+}
+
+/* ==========================================
+   主題二：奧術星象儀（暗夜新月 vs 烈日浮雕徽章）
+   ========================================== */
+body.theme-astral {
+    --page-bg: #0b0e17;
+    --card-bg: #14192b;
+    --card-border: #4f46e5;
+    --card-shadow: #04060c;
+    --board-bg: #1c243d;
+    --board-pattern: radial-gradient(circle at center, rgba(99, 102, 241, 0.14) 0%, transparent 70%);
+    --board-grid: #313d66;
+    --cell-hover: rgba(129, 140, 248, 0.2);
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+    --accent-color: #fbbf24;
+    --hint-dot: rgba(251, 191, 36, 0.65);
+}
+
+/* ==========================================
+   主題三：教室黑板與粉筆手繪風
+   ========================================== */
+body.theme-chalk {
+    --page-bg: #24211e;
+    --card-bg: #1e3a2f;
+    --card-border: #8b5a2b;
+    --card-shadow: #110e0c;
+    --board-bg: #224236;
+    --board-pattern: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+    --board-grid: rgba(255, 255, 255, 0.35);
+    --cell-hover: rgba(255, 255, 255, 0.12);
+    --text-main: #f8fafc;
+    --text-sub: #cbd5e1;
+    --accent-color: #fde047;
+    --hint-dot: rgba(255, 255, 255, 0.5);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+    user-select: none;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--page-bg);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    transition: background-color 0.4s ease;
+}
+
+/* ==========================================
+   遊戲開始主畫面 (Start Screen Overlay)
+   ========================================== */
+.start-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 18, 0.86);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.start-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.start-card {
+    width: 100%;
+    max-width: 490px;
+    background: var(--card-bg);
+    border: 3px solid var(--card-border);
+    border-radius: 24px;
+    padding: 30px 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    text-align: center;
+    transform: translateY(0) scale(1);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.35s, border-color 0.35s;
+}
+
+.start-screen.hidden .start-card {
+    transform: translateY(-20px) scale(0.95);
+}
+
+.course-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--accent-color);
+    margin-bottom: 10px;
+}
+
+.start-title {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.start-desc {
+    font-size: 0.86rem;
+    color: var(--text-sub);
+    margin-bottom: 22px;
+}
+
+/* 三大主題預覽卡片 */
+.theme-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.theme-option {
+    background: rgba(0, 0, 0, 0.25);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 14px 8px;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-option:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.theme-option.active {
+    border-color: var(--accent-color);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+}
+
+.preview-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.mini-disc {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 900;
+}
+
+.mini-disc.zen-b {
+    background: radial-gradient(circle at 32% 30%, #4b5563, #111827 75%);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+}
+.mini-disc.zen-w {
+    background: radial-gradient(circle at 32% 30%, #fffdf9, #e5dec9 80%);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+}
+
+.mini-disc.astral-b {
+    background: radial-gradient(circle, #1e1b4b, #090d16);
+    border: 2px solid #818cf8;
+    color: #c7d2fe;
+}
+.mini-disc.astral-w {
+    background: radial-gradient(circle, #fef3c7, #f59e0b);
+    border: 2px solid #ffffff;
+    color: #78350f;
+}
+
+.mini-disc.chalk-b {
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    filter: url(#chalkFilter);
+}
+.mini-disc.chalk-w {
+    background: transparent;
+    border: 3.5px solid #fde047;
+    box-shadow: inset 0 0 0 2px #224236, inset 0 0 0 4.5px #fde047;
+    filter: url(#chalkFilter);
+}
+
+.opt-name {
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+.opt-sub {
+    font-size: 0.68rem;
+    color: var(--text-sub);
+}
+
+/* 開始畫面難度選擇 */
+.difficulty-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.diff-label {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    font-weight: 600;
+}
+
+.diff-btn {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    color: var(--text-main);
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.diff-btn.active {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: #09090b;
+}
+
+.start-play-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #09090b;
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #92400e, 0 10px 25px rgba(245, 158, 11, 0.35);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s;
+}
+
+.start-play-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+}
+
+.start-play-btn:active {
+    transform: translateY(3px) scale(0.98);
+    box-shadow: 0 2px 0 #92400e;
+}
+
+/* ==========================================
+   主遊戲容器與控制列
+   ========================================== */
+.container {
+    width: 100%;
+    max-width: 550px;
+    background: var(--card-bg);
+    border: 5px solid var(--card-border);
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: 0 18px 45px var(--card-shadow);
+    text-align: center;
+    transition: all 0.4s ease;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.title-group {
+    text-align: left;
+}
+
+.title-group h1 {
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+}
+
+.title-group span {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+}
+
+.controls-top {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.icon-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--text-main);
+    padding: 5px 7px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 700;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateY(-2px);
+}
+
+.icon-btn:active {
+    transform: translateY(1px) scale(0.96);
+}
+
+/* ==========================================
+   記分板與隨主題變換的雙色徽章
+   ========================================== */
+.scoreboard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.score-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 8px 12px;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.score-box.active-turn {
+    border-color: var(--accent-color);
+    background: rgba(255, 255, 255, 0.08);
+    transform: scale(1.03);
+}
+
+.disc-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 和風主題徽章 */
+body.theme-zen .black-badge {
+    background: radial-gradient(circle at 32% 30%, #4b5563, #111827 75%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+body.theme-zen .white-badge {
+    background: radial-gradient(circle at 32% 30%, #fffdf9, #e5dec9 80%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* 星象浮雕主題徽章 */
+body.theme-astral .black-badge {
+    background: radial-gradient(circle at 35% 35%, #312e81, #090d16 80%);
+    border: 2px solid #818cf8;
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.4);
+}
+body.theme-astral .black-badge::after {
+    content: "☾";
+    color: #e0e7ff;
+    font-size: 1rem;
+}
+body.theme-astral .white-badge {
+    background: radial-gradient(circle at 35% 35%, #fef3c7, #f59e0b 85%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+body.theme-astral .white-badge::after {
+    content: "☀";
+    color: #78350f;
+    font-size: 1.05rem;
+}
+
+/* 黑板粉筆主題徽章 */
+body.theme-chalk .black-badge {
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    filter: url(#chalkFilter);
+}
+body.theme-chalk .white-badge {
+    background: transparent;
+    border: 4px solid #fde047;
+    box-shadow: inset 0 0 0 2.5px #1e3a2f, inset 0 0 0 5px #fde047;
+    filter: url(#chalkFilter);
+}
+
+.score-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.score-label {
+    font-size: 0.74rem;
+    color: var(--text-sub);
+}
+
+.score-val {
+    font-size: 1.32rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.turn-indicator {
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--accent-color);
+    white-space: nowrap;
+}
+
+.status-bar {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.25);
+    letter-spacing: 0.4px;
+}
+
+/* ==========================================
+   8x8 棋盤與合法格提示
+   ========================================== */
+.board-frame {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--board-grid);
+    padding: 5px;
+    border-radius: 14px;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.45);
+    margin-bottom: 16px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 2.5px;
+    width: 100%;
+    height: 100%;
+}
+
+.cell {
+    background-color: var(--board-bg);
+    background-image: var(--board-pattern);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    perspective: 500px;
+    border-radius: 3px;
+    transition: background-color 0.2s;
+}
+
+.cell.star-point::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--board-grid);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cell.valid-move {
+    cursor: pointer;
+}
+
+.cell.valid-move:hover {
+    filter: brightness(1.12);
+}
+
+.hint-marker {
+    width: 34%;
+    height: 34%;
+    border-radius: 50%;
+    background: var(--hint-dot);
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    z-index: 2;
+}
+
+.cell.valid-move:hover .hint-marker {
+    transform: scale(1.45);
+    opacity: 0.95;
+}
+
+.flip-count-tag {
+    position: absolute;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #09090b;
+    background: var(--accent-color);
+    padding: 1px 5px;
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: all 0.15s ease;
+}
+
+.cell.valid-move:hover .flip-count-tag {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ==========================================
+   3D 雙面棋子容器與三套主題完全重構的棋子外觀
+   ========================================== */
+.disc {
+    --rot: 0deg;
+    width: 82%;
+    height: 82%;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--rot));
+    transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.disc.no-transition {
+    transition: none !important;
+}
+
+.disc.is-black {
+    --rot: 0deg;
+}
+
+.disc.is-white {
+    --rot: 180deg;
+}
+
+.disc.just-dropped {
+    animation: dropBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes dropBounce {
+    0%   { transform: rotateY(var(--rot)) scale(0.45); }
+    65%  { transform: rotateY(var(--rot)) scale(1.1); }
+    100% { transform: rotateY(var(--rot)) scale(1); }
+}
+
+.cell.preview-flip .disc {
+    outline: 2.5px dashed var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 50%;
+}
+
+/* 最後一手落子中心指示點 */
+.disc.last-move .disc-face::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    background: #ef4444;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.disc-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.disc-front-black {
+    transform: rotateY(0deg);
+}
+
+.disc-back-white {
+    transform: rotateY(180deg);
+}
+
+/* ------------------------------------------
+   [主題一棋子] 和風圍棋石 (那智黑石 vs 蛤碁石貝殼紋)
+   ------------------------------------------ */
+body.theme-zen .disc-front-black {
+    background: radial-gradient(circle at 30% 28%, #52525b 0%, #1f2937 45%, #09090b 100%);
+    box-shadow: 0 4px 7px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+body.theme-zen .disc-back-white {
+    background:
+        repeating-radial-gradient(circle at 20% 20%, rgba(180, 165, 140, 0.12) 0px, rgba(180, 165, 140, 0.12) 2px, transparent 2px, transparent 5px),
+        radial-gradient(circle at 32% 28%, #ffffff 0%, #f5efe2 65%, #d6cbb5 100%);
+    box-shadow: 0 4px 7px rgba(0, 0, 0, 0.45), inset 0 1px 3px rgba(255, 255, 255, 0.95);
+}
+
+/* ------------------------------------------
+   [主題二棋子] 奧術星象儀 (暗月銀紋徽章 vs 烈日金紋徽章)
+   ------------------------------------------ */
+body.theme-astral .disc-front-black {
+    background: radial-gradient(circle at 35% 35%, #312e81 0%, #1e1b4b 60%, #090d16 100%);
+    border: 2.5px solid #818cf8;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(129, 140, 248, 0.55);
+}
+
+body.theme-astral .disc-front-black::before {
+    content: "☾";
+    font-size: 1.35rem;
+    color: #e0e7ff;
+    text-shadow: 0 0 8px rgba(165, 180, 252, 0.85);
+}
+
+body.theme-astral .disc-back-white {
+    background: radial-gradient(circle at 35% 35%, #fef3c7 0%, #fbbf24 60%, #b45309 100%);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 0 8px rgba(255, 255, 255, 0.85);
+}
+
+body.theme-astral .disc-back-white::before {
+    content: "☀";
+    font-size: 1.4rem;
+    color: #78350f;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+/* ------------------------------------------
+   [主題三棋子] 教室粉筆手繪 (實心白粉筆盤 vs 雙圈黃粉筆輪)
+   ------------------------------------------ */
+body.theme-chalk .disc-front-black {
+    background: radial-gradient(circle at 40% 40%, #ffffff 0%, #e2e8f0 75%, #cbd5e1 100%);
+    border: 2.5px dashed rgba(255, 255, 255, 0.85);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+    filter: url(#chalkFilter);
+}
+
+body.theme-chalk .disc-back-white {
+    background: rgba(253, 224, 71, 0.14);
+    border: 4.5px solid #fde047;
+    box-shadow: inset 0 0 0 3px #224236, inset 0 0 0 6px #fde047, 0 3px 6px rgba(0, 0, 0, 0.45);
+    filter: url(#chalkFilter);
+}
+
+/* ==========================================
+   底部操作按鈕 (重新開始 & 結束遊戲)
+   ========================================== */
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.action-btn {
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.8px;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.action-btn:active {
+    transform: translateY(2px) scale(0.97);
+}
+
+.btn-restart {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white;
+    box-shadow: 0 4px 0 #1e3a8a;
+}
+
+.btn-end {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: white;
+    box-shadow: 0 4px 0 #7f1d1d;
+}
+
+.footer-note {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    color: var(--text-sub);
+}

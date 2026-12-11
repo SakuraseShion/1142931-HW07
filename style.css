@@ -491,8 +491,8 @@ body.theme-chalk .white-badge {
    ========================================== */
 .board-frame {
     width: 100%;
-    max-width: min(100%, calc(100vh - 255px));
-    max-width: min(100%, calc(100dvh - 255px));
+    max-width: min(100%, calc(100vh - 315px));
+    max-width: min(100%, calc(100dvh - 315px));
     aspect-ratio: 1 / 1;
     background: var(--board-grid);
     padding: 5px;
